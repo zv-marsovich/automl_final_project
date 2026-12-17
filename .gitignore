@@ -221,3 +221,13 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Сгенерированные артефакты пайплайна (локальное object storage)
+data/object_storage/
+
+# Сырые данные (скачиваются с data.gov.uk)
+data/mot_tests.csv
+data/Google-Playstore.csv
+spark-logs/
+spark-warehouse/
+metastore_db/

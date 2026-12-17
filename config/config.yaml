@@ -1,0 +1,49 @@
+# Конфигурация проекта
+
+project:
+  name: automl_final_project
+  task: "Бинарная классификация: пройдёт ли автомобиль UK MOT-тест (P/PRS -> pass, иначе -> fail)"
+
+paths:
+  raw_csv: data/mot_tests.csv
+  object_storage: data/object_storage          # локальная эмуляция object storage (S3-совместимый layout)
+  parquet: data/object_storage/datasets/mot
+  features: data/object_storage/datasets/mot_features
+  models: data/object_storage/artifacts/models
+  reports: data/object_storage/reports
+
+spark:
+  app_name: uk_mot_mlops_project
+  master: local[4]           # локальный узел вычислений (1 node), 4 задачи параллельно
+  config:
+    spark.driver.memory: 8g  # память JVM дривера (локально: driver == executor)
+    spark.sql.shuffle.partitions: 8
+    spark.serializer: org.apache.spark.serializer.KryoSerializer
+
+storage:
+  compression: snappy        # сжатие Parquet
+  partition_by: postcode_area  # партиционирование по почтовому району (регион)
+
+data_quality:
+  # результаты, которые считаем "успехом"
+  pass_labels: [P, PRS]
+  # результаты, которые считаем "провалом"
+  fail_labels: [F]
+  vehicle_age_range: [0, 40]
+
+model:
+  sample_limit: 1_000_000   # ограничение выборки для LightGBM (данные в млн строк)
+  test_size: 0.2
+  random_seed: 42
+  params:
+    objective: binary
+    max_bin: 255             # биннинг для категориальных со многими значениями
+    n_estimators: 300
+    learning_rate: 0.05
+    num_leaves: 63
+    max_depth: -1
+    min_child_samples: 100
+    subsample: 0.8
+    subsample_freq: 1
+    colsample_bytree: 0.8
+    random_state: 42
