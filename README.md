@@ -260,6 +260,8 @@ DOCX: `libreoffice --headless --convert-to pdf report/ОТЧЕТ.docx`
 вставь их скриншоты (из GitHub/VS Code или mermaid.live) в готовые
 документы.
 
+Ссылка на яндекс диск https://disk.yandex.ru/d/5wCBZE-vRuKj1Q , там лежат отчет, графики и презентация
+
 ## 9. Затраты и ресурсы
 
 Проект выполнялся **локально, без облачных ресурсов**: кластеры, ВМ и
