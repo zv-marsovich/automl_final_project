@@ -15,7 +15,7 @@ STEPS = [
     "src/02_feature_engineering.py",
     "src/03_train_model.py",
     "src/04_visualization.py",
-    "scripts/make_report.py",   # опциональный: генерация отчёта Word (pypandoc)
+    "scripts/make_report.py",
 ]
 
 

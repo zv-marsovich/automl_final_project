@@ -28,9 +28,6 @@ DOCX = ROOT / "report" / "ОТЧЕТ.docx"
 DOCX_TEMPLATE = ROOT / "scripts" / "report-template.docx"
 
 
-# ---------------------------------------------------------------------------
-# Основной путь: pypandoc
-# ---------------------------------------------------------------------------
 def convert_with_pypandoc() -> bool:
     """True, если pypandoc доступен и DOCX создан."""
     try:
@@ -51,9 +48,6 @@ def convert_with_pypandoc() -> bool:
     return True
 
 
-# ---------------------------------------------------------------------------
-# Фолбэк: системный pandoc из PATH
-# ---------------------------------------------------------------------------
 def convert_with_system_pandoc() -> bool:
     pandoc = shutil.which("pandoc")
     if not pandoc:
@@ -87,7 +81,7 @@ def main() -> int:
     print("[REPORT]     pip install pypandoc-binary")
     print("[REPORT] Вариант B (системный пакет):")
     print("[REPORT]     sudo apt install pandoc")
-    return 0  # не прерываем пайплайн
+    return 0
 
 
 if __name__ == "__main__":

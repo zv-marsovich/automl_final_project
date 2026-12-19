@@ -34,7 +34,6 @@ def main() -> None:
     print(f"Сессия будет жить {minutes:.0f} минут — открывайте браузер "
           "и делайте скриншоты (SQL -> DAG Visualization).\n")
 
-    # лёгкий запрос, чтобы в UI было что показать
     try:
         feat = spark.read.parquet(str(resolve(cfg, "features")))
         feat.printSchema()

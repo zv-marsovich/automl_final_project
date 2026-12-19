@@ -41,7 +41,6 @@ def main() -> None:
     model_dir = resolve(cfg, "models")
     metrics = json.loads((model_dir / "model_metrics.json").read_text())
 
-    # 1. Проходимость по регионам (postcode area) и маркам ------------------
     area = pdf.groupby("postcode_area").agg(
         n=("passed", "count"), pass_rate=("passed", "mean")) \
         .sort_values("n", ascending=False).head(20)
@@ -62,7 +61,6 @@ def main() -> None:
     fig.savefig(reports / "01_pass_rate_by_area_make.png", dpi=120)
     plt.close(fig)
 
-    # 2. Распределения: возраст, пробег, объём двигателя, топливо -----------
     fig, axes = plt.subplots(2, 2, figsize=(16, 10))
     axes[0][0].hist(pdf["vehicle_age"].dropna(), bins=40, color="#4C72B0")
     axes[0][0].set_title("Vehicle age distribution (years)")
@@ -78,7 +76,6 @@ def main() -> None:
     fig.savefig(reports / "02_distributions.png", dpi=120)
     plt.close(fig)
 
-    # 3. Feature importance -------------------------------------------------
     fi = pd.Series(metrics["feature_importance"]).sort_values()
     fig, ax = plt.subplots(figsize=(8, 7))
     fi.plot.barh(ax=ax, color="#4C72B0")
@@ -87,7 +84,6 @@ def main() -> None:
     fig.savefig(reports / "03_feature_importance.png", dpi=120)
     plt.close(fig)
 
-    # 4. ROC-кривая на hold-out ---------------------------------------------
     import lightgbm as lgb
     from sklearn.metrics import roc_curve, roc_auc_score
     from sklearn.model_selection import train_test_split

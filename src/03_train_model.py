@@ -111,7 +111,6 @@ def main() -> None:
         },
     }
 
-    # гарантированно JSON-сериализуемые значения (numpy int/float)
     def _json_default(o):
         if hasattr(o, "item"):      # numpy scalar
             return o.item()

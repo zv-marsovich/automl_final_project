@@ -46,7 +46,6 @@ def main() -> None:
 
     df = spark.read.parquet(str(src))
 
-    # кеширование: датафрейм читается несколько раз (count, статистика, write)
     df = build_features(df).persist()
 
     n = df.count()

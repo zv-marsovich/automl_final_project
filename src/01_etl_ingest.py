@@ -33,34 +33,28 @@ from pyspark.sql.types import (
 from utils import get_spark_session, load_config, resolve
 
 
-# ---------------------------------------------------------------------------
-# 1. Определение схемы (schema on read)
-# ---------------------------------------------------------------------------
 def build_schema() -> StructType:
     """Явная схема датасета MOT. Определяем схему до загрузки."""
     return StructType(
         [
             StructField("test_id", StringType(), True),
             StructField("vehicle_id", StringType(), True),
-            StructField("test_date", StringType(), True),        # YYYY-MM-DD
+            StructField("test_date", StringType(), True),
             StructField("test_class_id", StringType(), True),
             StructField("test_type", StringType(), True),
-            StructField("test_result", StringType(), True),      # P / F / PRS
-            StructField("test_mileage", StringType(), True),     # пробег, мили
-            StructField("postcode_area", StringType(), True),    # почтовый район
-            StructField("make", StringType(), True),             # марка
-            StructField("model", StringType(), True),            # модель
-            StructField("colour", StringType(), True),           # цвет
-            StructField("fuel_type", StringType(), True),        # P/D/E/HY...
-            StructField("cylinder_capacity", StringType(), True),  # см3
-            StructField("first_use_date", StringType(), True),   # первая рег.
+            StructField("test_result", StringType(), True),
+            StructField("test_mileage", StringType(), True),
+            StructField("postcode_area", StringType(), True),
+            StructField("make", StringType(), True),
+            StructField("model", StringType(), True),
+            StructField("colour", StringType(), True),
+            StructField("fuel_type", StringType(), True),
+            StructField("cylinder_capacity", StringType(), True),
+            StructField("first_use_date", StringType(), True),
         ]
     )
 
 
-# ---------------------------------------------------------------------------
-# 2. Преобразования
-# ---------------------------------------------------------------------------
 def to_int(col: str) -> F.Column:
     return F.when(F.col(col).rlike(r"^\d+$"),
                   F.col(col).cast("int")).otherwise(None)
@@ -90,9 +84,6 @@ def transform(raw) -> "DataFrame":
     )
 
 
-# ---------------------------------------------------------------------------
-# 3. Main
-# ---------------------------------------------------------------------------
 def main() -> None:
     cfg = load_config()
     spark = get_spark_session(cfg)
@@ -107,7 +98,6 @@ def main() -> None:
     fail_labels = cfg["data_quality"]["fail_labels"]
     lo, hi = cfg["data_quality"]["vehicle_age_range"]
 
-    # --- Extract (pipe-разделитель, header) ---------------------------------
     raw = spark.read.option("header", "true") \
         .option("sep", "|") \
         .option("inferSchema", "false") \
@@ -116,10 +106,8 @@ def main() -> None:
 
     n_raw = raw.count()
 
-    # --- Transform ----------------------------------------------------------
     df = transform(raw)
 
-    # бинарная метка: pass (P, PRS) vs fail (F)
     df = df.withColumn(
         "passed",
         F.when(F.col("test_result").isin(pass_labels), 1)
@@ -127,7 +115,6 @@ def main() -> None:
          .otherwise(None)
     )
 
-    # валидация и очистка
     df = df.filter(
         (F.col("passed").isNotNull())
         & (F.col("vehicle_age").isNotNull())
@@ -136,15 +123,14 @@ def main() -> None:
         & (F.col("make").isNotNull())
         & (F.trim(F.col("make")) != "")
         & (F.col("postcode_area").isNotNull())
-    ).dropDuplicates(["test_id"])  # дедупликация по ID теста
+    ).dropDuplicates(["test_id"])
 
-    # финальный набор колонок
     cols = ["test_id", "vehicle_id", "test_date", "test_year",
             "first_use_year", "vehicle_age", "test_type",
             "test_class_id", "make", "model", "colour", "fuel_type",
             "engine_cc", "mileage", "postcode_area",
             "test_result", "passed"]
-    df = df.select(*cols).persist()  # кеширование: будет переиспользован
+    df = df.select(*cols).persist()
 
     n_clean = df.count()
     print(f"[ETL] raw rows: {n_raw}, clean rows: {n_clean}, "
@@ -162,7 +148,6 @@ def main() -> None:
            F.mean("passed").alias("pass_rate")) \
       .orderBy(F.desc("n")).show(15)
 
-    # --- Load: Parquet + Snappy + partitioning ------------------------------
     if out_path.exists():
         import shutil
         shutil.rmtree(out_path)
@@ -175,7 +160,6 @@ def main() -> None:
 
     df.unpersist()
 
-    # проверка чтения обратно (partition pruning)
     check = spark.read.parquet(str(out_path))
     print(f"[ETL] written OK, rows back: {check.count()}")
 
